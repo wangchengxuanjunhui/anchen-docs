@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安全培训考试系统 · 演示版</title>
+<style>
+  :root{--green:#0F5B4C;--green2:#1F6E5A;--cream:#F7F5EF;--ink:#222;--gray:#5C5C5C;--line:#DAD3C4;--red:#C0392B;--amber:#B7791F}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;line-height:1.7}
+  .topbar{height:12px;background:var(--green)}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .head h1{font-size:28px;margin:0;color:var(--green)}
+  .head span{font-size:13px;color:var(--gray)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;box-shadow:0 8px 22px rgba(30,50,40,.06)}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .field{flex:1;min-width:220px}
+  .field label{display:block;font-size:13px;color:var(--gray);margin-bottom:6px}
+  input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+  input[type=text]:focus{outline:2px solid rgba(15,91,76,.25);border-color:var(--green)}
+  .btn{display:inline-block;border:0;border-radius:8px;padding:12px 26px;font-size:16px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+  .btn:hover{background:#0b4a3d}
+  .btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+  .btn.ghost:hover{background:#EAF2EE}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:13px;color:var(--gray);margin-top:10px}
+  .exam-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;font-size:14px;color:var(--gray)}
+  .timer{font-weight:700;color:var(--green);font-size:17px}
+  .progress{height:8px;background:#EBE7DC;border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .progress > i{display:block;height:100%;background:var(--green);width:0;transition:width .25s}
+  .q-title{font-size:19px;font-weight:700;margin:0 0 16px;line-height:1.6}
+  .q-no{color:var(--green);margin-right:6px}
+  .options label{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;cursor:pointer;background:#fff}
+  .options label:hover{border-color:var(--green);background:#F7FBF9}
+  .options input{margin-right:10px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .score-big{font-size:56px;font-weight:800;color:var(--green);line-height:1.1}
+  .badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700}
+  .badge.pass{background:#E7F1EC;color:var(--green)}
+  .badge.fail{background:#FBE9E7;color:var(--red)}
+  .wrong{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .wrong h3{font-size:17px;margin:0 0 12px}
+  .wrong-item{border:1px solid #F0DCD8;background:#FFF9F7;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+  .wrong-item p{margin:4px 0;font-size:14px}
+  .wrong-item .ans{color:var(--green);font-weight:700}
+  .wrong-item .you{color:var(--red);font-weight:700}
+  .footer{font-size:12px;color:#8A8A8A;text-align:center;margin-top:28px}
+  .hidden{display:none}
+  .tag{display:inline-block;background:#E7F1EC;color:var(--green);font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700}
+  .summary{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 16px}
+  .summary div{font-size:14px;color:var(--gray)}
+  .summary b{display:block;font-size:20px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <div class="head">
+    <h1>安全培训考试系统</h1>
+    <span class="tag">演示版 · 可离线运行</span>
+  </div>
+
+  <section id="screen-start" class="card">
+    <h2 style="margin-top:0;font-size:21px">开始考试</h2>
+    <p style="color:var(--gray);margin-top:0">输入姓名和部门，系统从 12 道示例题中随机抽取 10 题组卷。考试时长 10 分钟，交卷后自动判分并列出错题。</p>
+    <div class="row">
+      <div class="field">
+        <label>姓名</label>
+        <input type="text" id="name" placeholder="例如：张三" maxlength="20">
+      </div>
+      <div class="field">
+        <label>部门 / 岗位</label>
+        <input type="text" id="dept" placeholder="例如：生产部 安全员" maxlength="30">
+      </div>
+    </div>
+    <button class="btn" id="start-btn">开始考试</button>
+    <p class="hint">演示题库覆盖安全生产法、消防、用电、有限空间、个体防护和应急处置。正式交付时可替换为企业自己的题库、题量、时长和及格线。</p>
+  </section>
+
+  <section id="screen-exam" class="card hidden">
+    <div class="exam-top">
+      <div>考生：<b id="show-name"></b> · <span id="show-dept"></span></div>
+      <div class="timer">剩余 <span id="timer">10:00</span></div>
+    </div>
+    <div class="progress"><i id="progress"></i></div>
+    <h2 class="q-title"><span class="q-no" id="q-no">1.</span><span id="q-text"></span></h2>
+    <div class="options" id="options"></div>
+    <div class="nav">
+      <div>
+        <button class="btn ghost" id="prev-btn">上一题</button>
+        <button class="btn ghost" id="next-btn">下一题</button>
+      </div>
+      <button class="btn" id="submit-btn">交卷</button>
+    </div>
+    <p class="hint" id="progress-text"></p>
+  </section>
+
+  <section id="screen-result" class="card hidden">
+    <h2 style="margin-top:0;font-size:21px">考试结果</h2>
+    <div class="score-big"><span id="score">0</span> 分</div>
+    <div style="margin:8px 0 14px"><span class="badge" id="pass-badge"></span></div>
+    <div class="summary">
+      <div>正确<b id="correct-count">0</b></div>
+      <div>错误<b id="wrong-count">0</b></div>
+      <div>用时<b id="used-time">0 秒</b></div>
+    </div>
+    <button class="btn" id="export-csv">导出成绩 CSV</button>
+    <button class="btn ghost" id="again-btn">重新考试</button>
+    <div class="wrong" id="wrong-box"></div>
+    <p class="hint">演示版成绩只保存在本页面，不上传服务器。正式版可对接企业考试管理、补考、成绩台账和培训档案。</p>
+  </section>
+
+  <div class="footer">安晨的文档小站 · 安全培训考试系统演示版 · 纯前端单文件，可离线运行</div>
+</div>
+
+<script>
+const BANK = [
+  {q:"我国安全生产工作的方针是（ ）。", opts:["安全第一、预防为主、综合治理","生产第一、安全第二","预防为主、防治结合","统一领导、分级负责"], ans:0, exp:"《安全生产法》规定，安全生产工作坚持安全第一、预防为主、综合治理的方针。"},
+  {q:"发生火灾时，正确的逃生方式是（ ）。", opts:["乘坐电梯快速下楼","用湿毛巾捂住口鼻，低姿沿疏散通道撤离","躲进卫生间等待","打开所有门窗通风"], ans:1, exp:"火灾逃生不能乘电梯，应用湿毛巾捂住口鼻、低姿沿疏散通道撤离。"},
+  {q:"发现有人触电，首先应当（ ）。", opts:["直接用手拉开触电者","立即切断电源或用绝缘物挑开电线","先拍照留证","拨打 120 后原地等待"], ans:1, exp:"救护前必须先断电或使触电者脱离电源，防止救护人自身触电。"},
+  {q:"有限空间作业必须落实的核心措施是（ ）。", opts:["先作业后通风","先通风、再检测、后作业","只要戴安全帽即可","两人以上即可下井"], ans:1, exp:"有限空间作业要严格执行“先通风、再检测、后作业”，并做好监护。"},
+  {q:"安全帽的主要作用是（ ）。", opts:["防止头部受到坠落物伤害","遮阳防雨","统一着装","增加体重"], ans:0, exp:"安全帽用于缓冲和防护头部受到坠落物或碰撞伤害。"},
+  {q:"高处作业是指坠落高度基准面（ ）及以上有可能坠落的高处进行的作业。", opts:["1 米","2 米","3 米","5 米"], ans:1, exp:"高处作业通常指在坠落高度基准面 2 米及以上有可能坠落的高处作业。"},
+  {q:"使用灭火器扑救初起火灾时，应对准火焰的（ ）喷射。", opts:["上部","中部","根部","旁边"], ans:2, exp:"灭火器应尽量对准火焰根部喷射，才能有效灭火。"},
+  {q:"在易燃易爆场所作业时，下列做法正确的是（ ）。", opts:["穿化纤衣服","使用手机照明","穿防静电服并消除静电","携带火柴"], ans:2, exp:"易燃易爆场所应穿防静电服、消除静电，禁止明火和非防爆电器。"},
+  {q:"机械设备检修时，防止意外启动的正确做法是（ ）。", opts:["只挂警示牌","切断能源并上锁挂牌","让同事看着","快速检修即可"], ans:1, exp:"检维修应执行上锁挂牌（LOTO），切断并隔离能源，防止设备意外启动。"},
+  {q:"发现事故隐患后，正确的处理方式是（ ）。", opts:["隐瞒不报","立即报告并采取措施","等领导发现再说","只口头提醒不记录"], ans:1, exp:"发现事故隐患应立即报告并采取处置措施，重大隐患要按规定上报。"},
+  {q:"灭火的基本方法不包括（ ）。", opts:["隔离法","窒息法","冷却法","助燃法"], ans:3, exp:"灭火基本方法包括隔离法、窒息法、冷却法和化学抑制法，不包括助燃法。"},
+  {q:"安全出口和疏散通道的要求是（ ）。", opts:["可以临时堆放杂物","应保持畅通，不得锁闭堵塞","平时可以上锁","只要检查时打开即可"], ans:1, exp:"安全出口和疏散通道必须保持畅通，不得锁闭、堵塞或占用。"}
+];
+const PASS = 60;
+let exam = [];
+let answers = [];
+let idx = 0;
+let timeLeft = 600;
+let timerId = null;
+let startedAt = 0;
+let currentUser = {name:"", dept:""};
+
+const $ = id => document.getElementById(id);
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+
+$("start-btn").onclick = () => {
+  const name = $("name").value.trim();
+  const dept = $("dept").value.trim();
+  if(!name){ alert("请先填写姓名"); $("name").focus(); return; }
+  currentUser = {name, dept};
+  exam = shuffle(BANK).slice(0,10);
+  answers = new Array(exam.length).fill(-1);
+  idx = 0;
+  timeLeft = 600;
+  startedAt = Date.now();
+  $("screen-start").classList.add("hidden");
+  $("screen-exam").classList.remove("hidden");
+  $("screen-result").classList.add("hidden");
+  $("show-name").textContent = name;
+  $("show-dept").textContent = dept || "未填部门";
+  $("timer").textContent = fmt(timeLeft);
+  renderQuestion();
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft--;
+    $("timer").textContent = fmt(Math.max(0, timeLeft));
+    if(timeLeft <= 0){ clearInterval(timerId); finishExam(true); }
+  }, 1000);
+};
+
+function renderQuestion(){
+  const q = exam[idx];
+  $("q-no").textContent = (idx+1) + ".";
+  $("q-text").textContent = q.q;
+  const box = $("options");
+  box.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "opt";
+    input.value = i;
+    input.checked = answers[idx] === i;
+    input.onchange = () => { answers[idx] = i; };
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    box.appendChild(label);
+  });
+  $("progress").style.width = ((idx+1)/exam.length*100) + "%";
+  $("progress-text").textContent = "第 " + (idx+1) + " 题 / 共 " + exam.length + " 题";
+  $("prev-btn").disabled = idx === 0;
+  $("next-btn").disabled = idx === exam.length - 1;
+}
+$("prev-btn").onclick = () => { if(idx>0){ idx--; renderQuestion(); } };
+$("next-btn").onclick = () => { if(idx<exam.length-1){ idx++; renderQuestion(); } };
+$("submit-btn").onclick = () => {
+  const unanswered = answers.filter(a => a === -1).length;
+  if(unanswered > 0 && !confirm("还有 " + unanswered + " 题没有作答，确定交卷吗？")) return;
+  finishExam(false);
+};
+
+function finishExam(auto){
+  clearInterval(timerId);
+  const used = Math.min(600, Math.round((Date.now() - startedAt)/1000));
+  let correct = 0;
+  exam.forEach((q, i) => { if(answers[i] === q.ans) correct++; });
+  const score = Math.round(correct / exam.length * 100);
+  $("score").textContent = score;
+  $("correct-count").textContent = correct;
+  $("wrong-count").textContent = exam.length - correct;
+  $("used-time").textContent = used + " 秒";
+  const badge = $("pass-badge");
+  if(score >= PASS){ badge.textContent = "合格（" + PASS + " 分及格）"; badge.className = "badge pass"; }
+  else { badge.textContent = "不合格（" + PASS + " 分及格）"; badge.className = "badge fail"; }
+  const wrongBox = $("wrong-box");
+  wrongBox.innerHTML = "";
+  let n = 0;
+  exam.forEach((q, i) => {
+    if(answers[i] !== q.ans){
+      n++;
+      const div = document.createElement("div");
+      div.className = "wrong-item";
+      div.innerHTML = "<p><b>错题 " + n + "：" + q.q + "</b></p>" +
+        "<p>正确答案：<span class='ans'>" + q.opts[q.ans] + "</span></p>" +
+        "<p>你的答案：<span class='you'>" + (answers[i] === -1 ? "未作答" : q.opts[answers[i]]) + "</span></p>" +
+        "<p>解析：" + q.exp + "</p>";
+      wrongBox.appendChild(div);
+    }
+  });
+  if(n === 0){
+    wrongBox.innerHTML = "<h3>全部正确</h3><p style='color:var(--gray);font-size:14px'>这套示例题全部答对了，正式版可以按企业题库增加题量和难度。</p>";
+  } else {
+    const h = document.createElement("h3");
+    h.textContent = "错题与解析";
+    wrongBox.insertBefore(h, wrongBox.firstChild);
+  }
+  window.__lastResult = {name:currentUser.name, dept:currentUser.dept, score, correct, total:exam.length, used, time:new Date().toLocaleString()};
+  $("screen-exam").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  if(auto) alert("考试时间到，已自动交卷。");
+}
+
+$("export-csv").onclick = () => {
+  const r = window.__lastResult;
+  if(!r) return;
+  const rows = [
+    ["姓名","部门/岗位","得分","正确题数","总题数","用时(秒)","交卷时间"],
+    [r.name, r.dept, r.score, r.correct, r.total, r.used, r.time]
+  ];
+  const csv = "\ufeff" + rows.map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "安全培训考试成绩_" + r.name + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$("again-btn").onclick = () => {
+  clearInterval(timerId);
+  $("screen-result").classList.add("hidden");
+  $("screen-start").classList.remove("hidden");
+  $("name").focus();
+};
+</script>
+</body>
+</html>
